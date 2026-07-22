@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Tracker Launcher</title>
+  <!-- Outfit Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #090d16;
+      --card-bg: rgba(17, 24, 39, 0.6);
+      --border-color: rgba(255, 255, 255, 0.05);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-glow: rgba(99, 102, 241, 0.15);
+      --violet: #8b5cf6;
+      --emerald: #10b981;
+      --rose: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-hidden: relative;
+      padding: 20px;
+    }
+
+    /* Background decorative glows */
+    .glow-1 {
+      position: absolute;
+      top: -10%;
+      left: -10%;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: rgba(99, 102, 241, 0.08);
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .glow-2 {
+      position: absolute;
+      bottom: -10%;
+      right: -10%;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: rgba(139, 92, 246, 0.08);
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 50px -10px var(--indigo-glow);
+      z-index: 10;
+      position: relative;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .logo-container {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 100%);
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 16px -4px rgba(99, 102, 241, 0.4);
+    }
+
+    .logo-icon {
+      width: 30px;
+      height: 30px;
+      fill: none;
+      stroke: white;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f8fafc 30%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Status Grid */
+    .status-section {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 30px;
+    }
+
+    .status-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+    }
+
+    .status-row:not(:last-child) {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .service-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .service-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .service-port {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      transition: all 0.3s ease;
+    }
+
+    .badge-checking {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .badge-online {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.1);
+    }
+
+    .badge-offline {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--rose);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .badge-checking .dot {
+      background-color: #f59e0b;
+      animation: pulse 1.5s infinite;
+    }
+
+    .badge-online .dot {
+      background-color: var(--emerald);
+    }
+
+    .badge-offline .dot {
+      background-color: var(--rose);
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { opacity: 0.4; }
+    }
+
+    /* Actions */
+    .action-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 100%);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.2);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .action-btn:hover {
+      opacity: 0.95;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+
+    .action-btn:active {
+      transform: translateY(0);
+    }
+
+    .action-btn:disabled, .action-btn.disabled {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    /* Setup Instructions */
+    .setup-guide {
+      margin-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 25px;
+    }
+
+    .setup-guide h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .code-block {
+      background: #04060b;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .code-text {
+      user-select: all;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+    }
+
+    .steps-list {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      list-style-type: decimal;
+      padding-left: 20px;
+      line-height: 1.6;
+    }
+
+    .steps-list li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+
+  <div class="container">
+    <div class="header">
+      <div class="logo-container">
+        <svg class="logo-icon" viewBox="0 0 24 24">
+          <polyline points="9 11 12 14 22 4"></polyline>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+      </div>
+      <h1>Task Tracker Status</h1>
+      <p class="subtitle">Beautiful glassmorphic status dashboard & launcher workspace.</p>
+    </div>
+
+    <!-- Status Grid -->
+    <div class="status-section">
+      <h2 class="status-title">System Status</h2>
+      
+      <!-- Frontend Dev Server Status -->
+      <div class="status-row">
+        <div class="service-info">
+          <span class="service-name">Frontend Dev Server</span>
+          <span class="service-port">5173</span>
+        </div>
+        <div id="status-client" class="badge badge-checking">
+          <span class="dot"></span>
+          <span>Checking</span>
+        </div>
+      </div>
+
+      <!-- Backend Server Status -->
+      <div class="status-row">
+        <div class="service-info">
+          <span class="service-name">Backend API Server</span>
+          <span class="service-port">5000</span>
+        </div>
+        <div id="status-server" class="badge badge-checking">
+          <span class="dot"></span>
+          <span>Checking</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Launch Button -->
+    <a href="http://localhost:5173/" id="launch-btn" class="action-btn disabled">
+      <span>Open Task Tracker Dashboard</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    </a>
+
+    <!-- Setup Guide (collapsible/conditional depending on server statuses) -->
+    <div class="setup-guide" id="setup-instructions">
+      <h3>How to run development servers:</h3>
+      <p class="subtitle" style="margin-bottom: 12px; font-size: 0.85rem;">
+        It looks like one or both of the development servers are offline. Run this terminal command at the project root to start them both concurrently:
+      </p>
+      
+      <div class="code-block">
+        <span class="code-text" id="cmd-text">npm run dev</span>
+        <button class="copy-btn" onclick="copyCommand()">Copy</button>
+      </div>
+
+      <ol class="steps-list">
+        <li>Open your terminal/command prompt at the root directory of <strong>Task Tracker</strong>.</li>
+        <li>Ensure dependencies are installed by running <code style="color: #38bdf8;">npm run install:all</code>.</li>
+        <li>Execute <code style="color: #38bdf8;">npm run dev</code> to boot both frontend and backend servers.</li>
+        <li>Once online, this page will update automatically to let you launch the app.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    const CLIENT_URL = 'http://localhost:5173/';
+    const SERVER_URL = 'http://localhost:5000/health';
+
+    async function checkService(url) {
+      try {
+        // Use 'no-cors' mode if checking the frontend to avoid CORS issues if Vite doesn't expose it
+        // Or simply fetch with standard mode. Since Vite serves HTML, GET works.
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function checkStatus() {
+      const clientDiv = document.getElementById('status-client');
+      const serverDiv = document.getElementById('status-server');
+      const launchBtn = document.getElementById('launch-btn');
+      const instructions = document.getElementById('setup-instructions');
+
+      const isClientOnline = await checkService(CLIENT_URL);
+      const isServerOnline = await checkService(SERVER_URL);
+
+      // Client Badges
+      if (isClientOnline) {
+        clientDiv.className = 'badge badge-online';
+        clientDiv.innerHTML = '<span class="dot"></span><span>Online</span>';
+      } else {
+        clientDiv.className = 'badge badge-offline';
+        clientDiv.innerHTML = '<span class="dot"></span><span>Offline</span>';
+      }
+
+      // Server Badges
+      if (isServerOnline) {
+        serverDiv.className = 'badge badge-online';
+        serverDiv.innerHTML = '<span class="dot"></span><span>Online</span>';
+      } else {
+        serverDiv.className = 'badge badge-offline';
+        serverDiv.innerHTML = '<span class="dot"></span><span>Offline</span>';
+      }
+
+      // Launch Button state
+      if (isClientOnline) {
+        launchBtn.className = 'action-btn';
+        launchBtn.classList.remove('disabled');
+      } else {
+        launchBtn.className = 'action-btn disabled';
+      }
+
+      // Show/Hide Instructions
+      if (isClientOnline && isServerOnline) {
+        instructions.style.display = 'none';
+      } else {
+        instructions.style.display = 'block';
+      }
+    }
+
+    function copyCommand() {
+      const text = document.getElementById('cmd-text').innerText;
+      navigator.clipboard.writeText(text);
+      const copyBtn = document.querySelector('.copy-btn');
+      copyBtn.innerText = 'Copied!';
+      setTimeout(() => {
+        copyBtn.innerText = 'Copy';
+      }, 2000);
+    }
+
+    // Run status check immediately
+    checkStatus();
+    // Refresh status every 3 seconds
+    setInterval(checkStatus, 3000);
+  </script>
+</body>
+</html>
