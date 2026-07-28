@@ -11,10 +11,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
-app.use(cors({
-  origin: '*', // Allow all origins for simplicity (can restrict to frontend url in production)
-  credentials: true
-}));
+app.use(cors());
 app.use(express.json());
 
 // Request logging middleware
@@ -37,17 +34,17 @@ app.use('/health', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'Task Tracker API is active' });
 });
 
-// Serve static client assets in production
-if (process.env.NODE_ENV === 'production') {
-  // Serve static assets from the React client build
-  app.use(express.static(path.join(__dirname, '../client/dist')));
-  
-  // Route fallback to index.html for React router support
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+// Serve static client assets if build exists or in production
+const distPath = path.join(__dirname, '../client/dist');
+
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path === '/health') return next();
+    res.sendFile(path.join(distPath, 'index.html'));
   });
 } else {
-  // Serve the launcher page at the root path during local development
+  // Serve the launcher page at the root path during local development if client isn't built yet
   app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '../index.html'));
   });
@@ -93,4 +90,6 @@ mongoose
     process.env.USE_JSON_DB = 'true';
     startServer();
   });
+
+module.exports = app;
 

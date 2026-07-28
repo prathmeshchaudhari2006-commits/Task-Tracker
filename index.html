@@ -426,9 +426,7 @@
 
     async function checkService(url) {
       try {
-        // Use 'no-cors' mode if checking the frontend to avoid CORS issues if Vite doesn't expose it
-        // Or simply fetch with standard mode. Since Vite serves HTML, GET works.
-        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        const res = await fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store' });
         return true;
       } catch (err) {
         return false;

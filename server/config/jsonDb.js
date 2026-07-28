@@ -72,17 +72,17 @@ const UserModelMock = {
   findById: (id) => {
     const users = readData('User');
     const user = users.find(u => u._id === id);
-    const queryHelper = {
-      select: (fields) => {
-        const result = user ? new MockUser(user) : null;
-        if (result && fields === '-password') {
-          delete result.password;
-        }
-        return Promise.resolve(result);
-      },
-      then: (resolve) => resolve(user ? new MockUser(user) : null)
+    const getUserResult = (fields) => {
+      const result = user ? new MockUser(user) : null;
+      if (result && fields === '-password') {
+        delete result.password;
+      }
+      return result;
     };
-    return queryHelper;
+    return {
+      select: (fields) => Promise.resolve(getUserResult(fields)),
+      then: (onFulfilled, onRejected) => Promise.resolve(getUserResult()).then(onFulfilled, onRejected)
+    };
   }
 };
 
@@ -121,19 +121,19 @@ const TaskModelMock = {
       }
       return true;
     });
-    const queryHelper = {
-      sort: (sortQuery) => {
-        const sorted = [...filtered];
-        if (sortQuery.createdAt === -1) {
-          sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-        } else {
-          sorted.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-        }
-        return Promise.resolve(sorted.map(t => new MockTask(t)));
-      },
-      then: (resolve) => resolve(filtered.map(t => new MockTask(t)))
+    const getTasksResult = (sortQuery) => {
+      const sorted = [...filtered];
+      if (sortQuery && sortQuery.createdAt === -1) {
+        sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      } else if (sortQuery) {
+        sorted.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      }
+      return sorted.map(t => new MockTask(t));
     };
-    return queryHelper;
+    return {
+      sort: (sortQuery) => Promise.resolve(getTasksResult(sortQuery)),
+      then: (onFulfilled, onRejected) => Promise.resolve(getTasksResult()).then(onFulfilled, onRejected)
+    };
   },
   findOne: async (query) => {
     const tasks = readData('Task');

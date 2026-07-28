@@ -193,7 +193,7 @@ const Dashboard = () => {
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
               <p className="text-xs font-semibold text-slate-400">Signed in as</p>
-              <p className="text-sm font-bold text-slate-200">{user?.name}</p>
+              <p className="text-sm font-bold text-slate-200">{user?.name || 'User'}</p>
             </div>
             <button
               onClick={logout}
@@ -212,7 +212,7 @@ const Dashboard = () => {
         <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-extrabold text-slate-100 tracking-tight">
-              Hello, {user?.name.split(' ')[0]} 👋
+              Hello, {user?.name ? user.name.split(' ')[0] : 'User'} 👋
             </h1>
             <p className="text-slate-400 text-sm mt-1">
               Here is an overview of your tasks and workspace status.
